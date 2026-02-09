@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useTheme } from '../providers/ThemeProvider.tsx';
 import { 
   LayoutDashboard, 
@@ -22,6 +23,7 @@ interface MenuItem {
   icon: React.ReactNode;
   badge?: number;
   section?: 'main' | 'reports' | 'settings';
+  url: string;
 }
 
 interface SidebarProps {
@@ -30,26 +32,39 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
   const { currentTheme } = useTheme();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [activeItem, setActiveItem] = useState<number>(1);
   const [isCollapsed, setIsCollapsed] = useState<boolean>(false);
 
   const menuItems: MenuItem[] = [
-    { id: 1, label: 'Dashboard', icon: <LayoutDashboard size={20} />, section: 'main' },
-    { id: 2, label: 'Punto de Venta', icon: <ShoppingCart size={20} />, section: 'main', badge: 3 },
-    { id: 3, label: 'Productos', icon: <Package size={20} />, section: 'main' },
-    { id: 4, label: 'Inventario', icon: <ClipboardList size={20} />, section: 'main' },
-    { id: 5, label: 'Clientes', icon: <Users size={20} />, section: 'main' },
-    { id: 6, label: 'Ventas', icon: <DollarSign size={20} />, section: 'reports' },
-    { id: 7, label: 'Reportes', icon: <BarChart3 size={20} />, section: 'reports' },
-    { id: 8, label: 'Estadísticas', icon: <TrendingUp size={20} />, section: 'reports' },
-    { id: 9, label: 'Configuración', icon: <Settings size={20} />, section: 'settings' },
-    { id: 10, label: 'Usuarios', icon: <UserCog size={20} />, section: 'settings' },
+    { id: 1, label: 'Dashboard', icon: <LayoutDashboard size={20} />, section: 'main', url: '/dashboard' },
+    { id: 2, label: 'Punto de Venta', icon: <ShoppingCart size={20} />, section: 'main', badge: 3, url: '/cash' },
+    { id: 3, label: 'Productos', icon: <Package size={20} />, section: 'main', url: '/products' },
+    { id: 4, label: 'Inventario', icon: <ClipboardList size={20} />, section: 'main', url: '/inventory' },
+    { id: 5, label: 'Clientes', icon: <Users size={20} />, section: 'main', url: '/clients' },
+    { id: 6, label: 'Ventas', icon: <DollarSign size={20} />, section: 'reports', url: '/sales' },
+    { id: 7, label: 'Reportes', icon: <BarChart3 size={20} />, section: 'reports', url: '/reports' },
+    { id: 8, label: 'Estadísticas', icon: <TrendingUp size={20} />, section: 'reports', url: '/statistics' },
+    { id: 9, label: 'Configuración', icon: <Settings size={20} />, section: 'settings', url: '/settings' },
+    { id: 10, label: 'Usuarios', icon: <UserCog size={20} />, section: 'settings', url: '/users' },
   ];
 
   const handleItemClick = (itemId: number) => {
     setActiveItem(itemId);
-    onNavigate?.(itemId);
+    const item = menuItems.find(item => item.id === itemId);
+    if (item) {
+      navigate(item.url);
+    }
   };
+
+  // Sincronizar activeItem con la URL actual
+  React.useEffect(() => {
+    const currentItem = menuItems.find(item => item.url === location.pathname);
+    if (currentItem) {
+      setActiveItem(currentItem.id);
+    }
+  }, [location.pathname]);
 
   const getSectionTitle = (section: string) => {
     const titles = {
@@ -176,33 +191,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
           </div>
         ))}
       </div>
-
-      {/* Footer - Info del tema */}
-      {!isCollapsed && (
-        <div
-          className="p-4 m-4 rounded-lg transition-colors shrink-0"
-          style={{
-            backgroundColor: currentTheme.colors.cardBg,
-            border: `1px solid ${currentTheme.colors.border}`,
-          }}
-        >
-         
-         
-        </div>
-      )}
-
-      {/* Footer colapsado - Solo iconos de colores */}
-      {isCollapsed && (
-        <div className="p-3 flex flex-col items-center gap-2 shrink-0">
-          {[currentTheme.colors.primary, currentTheme.colors.secondary].map((color, idx) => (
-            <div
-              key={idx}
-              className="h-8 w-8 rounded-lg shadow-sm"
-              style={{ backgroundColor: color }}
-            />
-          ))}
-        </div>
-      )}
     </aside>
   );
 };

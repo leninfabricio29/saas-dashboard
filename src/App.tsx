@@ -1,121 +1,60 @@
-import React from 'react';
-import { ThemeProvider } from './providers/ThemeProvider.tsx';
-import { Layout } from './components/Layout.tsx';
-import { useTheme } from './providers/ThemeProvider.tsx';
+import React, { useState, useEffect } from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
+import { ThemeProvider } from "./providers/ThemeProvider";
+import LoginPage from "./core/apps/pages/login";
+import Dashboard from "./core/apps/pages/dashboard";
+import CashPage from "./core/apps/pages/cash";
+import ProductsPage from "./core/apps/pages/products";
+import InventoryPage from "./core/apps/pages/inventory";
+import ClientsPage from "./core/apps/pages/clients";
+import SalesPage from "./core/apps/pages/sales";
+import ReportsPage from "./core/apps/pages/reports";
+import StatisticsPage from "./core/apps/pages/statistics";
+import SettingsPage from "./core/apps/pages/settings";
+import UsersPage from "./core/apps/pages/users";
+
+interface PrivateRouteProps {
+  element: React.ReactNode;
+}
+
+const PrivateRoute: React.FC<PrivateRouteProps> = ({ element }) => {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    // Verificar si hay un token válido
+    const token = localStorage.getItem("token");
+    setIsAuthenticated(!!token);
+  }, []);
+
+  if (isAuthenticated === null) {
+    return <div className="flex items-center justify-center h-screen">Cargando...</div>;
+  }
+
+  return isAuthenticated ? element : <Navigate to="/login" replace />;
+};
 
 const AppContent: React.FC = () => {
-  const { currentTheme } = useTheme();
-
   return (
-    <Layout>
-      <div className="space-y-6">
-        <div 
-          className="rounded-xl shadow-lg p-6 transition-colors"
-          style={{ 
-            backgroundColor: currentTheme.colors.cardBg,
-            border: `1px solid ${currentTheme.colors.border}`
-          }}
-        >
-          <h1 
-            className="text-3xl font-bold mb-4"
-            style={{ color: currentTheme.colors.textTitle }}
-          >
-            Bienvenido al Dashboard
-          </h1>
-          <p 
-            style={{ color: currentTheme.colors.textSecondary }}
-          >
-            Este es un ejemplo de layout con tema dinámico usando Tailwind CSS y React.
-          </p>
-        </div>
+    <Routes>
+      {/* Login */}
+      <Route path="/login" element={<LoginPage />} />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {['Estadísticas', 'Usuarios Activos', 'Ventas'].map((card, index) => (
-            <div
-              key={index}
-              className="rounded-xl shadow-lg p-6 transition-all duration-200"
-              style={{ 
-                backgroundColor: currentTheme.colors.cardBg,
-                border: `1px solid ${currentTheme.colors.border}`,
-                cursor: 'pointer'
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = currentTheme.colors.cardHover;
-                e.currentTarget.style.boxShadow = '0 10px 25px rgba(0,0,0,0.1)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = currentTheme.colors.cardBg;
-                e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
-              }}
-            >
-              <h3 
-                className="font-semibold text-lg mb-2"
-                style={{ color: currentTheme.colors.primary }}
-              >
-                {card}
-              </h3>
-              <p 
-                className="text-3xl font-bold"
-                style={{ color: currentTheme.colors.textTitle }}
-              >
-                1,234
-              </p>
-              <p 
-                className="text-sm mt-2"
-                style={{ color: currentTheme.colors.textSecondary }}
-              >
-                Cambio +12% este mes
-              </p>
-            </div>
-          ))}
-        </div>
+      {/* Dashboard y páginas protegidas */}
+      <Route path="/dashboard" element={<PrivateRoute element={<Dashboard />} />} />
+      <Route path="/cash" element={<PrivateRoute element={<CashPage />} />} />
+      <Route path="/products" element={<PrivateRoute element={<ProductsPage />} />} />
+      <Route path="/inventory" element={<PrivateRoute element={<InventoryPage />} />} />
+      <Route path="/clients" element={<PrivateRoute element={<ClientsPage />} />} />
+      <Route path="/sales" element={<PrivateRoute element={<SalesPage />} />} />
+      <Route path="/reports" element={<PrivateRoute element={<ReportsPage />} />} />
+      <Route path="/statistics" element={<PrivateRoute element={<StatisticsPage />} />} />
+      <Route path="/settings" element={<PrivateRoute element={<SettingsPage />} />} />
+      <Route path="/users" element={<PrivateRoute element={<UsersPage />} />} />
 
-        <div 
-          className="rounded-xl shadow-lg p-6 transition-colors"
-          style={{
-            backgroundColor: currentTheme.colors.cardBg,
-            border: `2px solid ${currentTheme.colors.primary}`,
-          }}
-        >
-          <h2 
-            className="text-2xl font-bold mb-4"
-            style={{ color: currentTheme.colors.primary }}
-          >
-            Resumen Rápido
-          </h2>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <p 
-                className="text-sm"
-                style={{ color: currentTheme.colors.textSecondary }}
-              >
-                Total Ventas
-              </p>
-              <p 
-                className="text-2xl font-bold mt-1"
-                style={{ color: currentTheme.colors.success }}
-              >
-                $12,345
-              </p>
-            </div>
-            <div>
-              <p 
-                className="text-sm"
-                style={{ color: currentTheme.colors.textSecondary }}
-              >
-                Pedidos
-              </p>
-              <p 
-                className="text-2xl font-bold mt-1"
-                style={{ color: currentTheme.colors.primary }}
-              >
-                42
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </Layout>
+      {/* Ruta por defecto - redirige a dashboard si está autenticado, sino a login */}
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
   );
 };
 
